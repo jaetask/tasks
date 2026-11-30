@@ -1,0 +1,11 @@
+id: page-goes-through-actions
+language: tsx
+severity: error
+files:
+  - page/**
+rule:
+  kind: import_statement
+  has:
+    field: source
+    regex: "src/"
+message: "The page changes data by invoking Actions through ./api.js, not by importing from src."

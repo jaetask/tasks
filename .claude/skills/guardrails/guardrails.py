@@ -38,10 +38,12 @@ CHECKS = {
     "gitignore": ("codebase", ".gitignore covers caches, builds, .env and .DS_Store."),
     "no-secrets": ("codebase", "No committed secrets."),
     "lockfile": ("codebase", "The lockfile is committed."),
+    "no-push-main": ("codebase", "A pre-push hook refuses pushes to main, so main only changes through a pull request."),
     "pre-commit": ("static analysis", "A pre-commit hook runs typecheck and lint."),
     "tests-before-merge": ("static analysis", "Tests run before merge to main (CI or a pre-push hook)."),
     "strict-types": ("static analysis", "Types are strict."),
     "lint": ("static analysis", "The linter is configured and passes."),
+    "ci": ("static analysis", "CI runs typecheck, lint and tests on every push."),
     "format": ("static analysis", "A formatter checks every commit (pre-commit hook) and the code is formatted."),
     "ast-grep": ("static analysis", "ast-grep YAML rules pass scan and their own tests."),
     "no-comments": ("static analysis", "Code comments are banned: lint runs a ratchet whose counts only go down."),
@@ -163,6 +165,29 @@ def passes(repo, *cmds):
         if code:
             return False, f"{cmd} fails: {out.splitlines()[-1][:160] if out else code}"
     return True, f"{', '.join(cmds)} pass"
+
+
+def c_no_push_main(repo, cfg):
+    h = hooks_dir(repo) / "pre-push"
+    if not h.exists() or not os.access(h, os.X_OK):
+        return False, "no executable pre-push hook"
+    if "refs/heads/main" not in h.read_text(errors="replace"):
+        return False, "the pre-push hook does not refuse refs/heads/main"
+    return True, "the pre-push hook refuses pushes to main"
+
+
+def c_ci(repo, cfg):
+    cmds = [cfg["commands"].get(k) for k in ("typecheck", "lint", "test")]
+    if not all(cmds):
+        return False, f"set commands.typecheck, commands.lint and commands.test in {CONFIG}"
+    flows = list(Path(repo, ".github", "workflows").glob("*.y*ml"))
+    if not flows:
+        return False, "no workflow in .github/workflows"
+    for wf in flows:
+        body = wf.read_text(errors="replace")
+        if "push" in body and all(c in body for c in cmds):
+            return True, f"{wf.name} runs {', '.join(cmds)} on push"
+    return False, f"no workflow runs {', '.join(cmds)} on push"
 
 
 def c_tests_before_merge(repo, cfg):

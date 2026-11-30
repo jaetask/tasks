@@ -1,0 +1,6 @@
+id: page-goes-through-actions
+valid:
+  - import { act } from "./api.js";
+  - import { Button } from "@jaetask/toolkit/ui/button";
+invalid:
+  - import { createTicket } from "../src/tickets/domain.js";
