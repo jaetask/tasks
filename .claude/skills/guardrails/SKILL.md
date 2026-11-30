@@ -18,6 +18,8 @@ Everything lives in `.agents/guardrails/`.
    - **pre-commit**: `hooks/pre-commit` runs typecheck and lint; `git config core.hooksPath .agents/guardrails/hooks`, also set by the repo's install script.
    - **format**: `hooks/pre-commit` also runs the format command in check mode. Reformat the repo in its own commit first; where the linter fights the formatter, turn off the linter's style rules.
    - **tests-before-merge**: CI runs the test command, or `hooks/pre-push` does.
+   - **ci**: a workflow in `.github/workflows` runs the typecheck, lint and test commands on every push.
+   - **no-push-main**: `hooks/pre-push` refuses `refs/heads/main`, so main only changes through a pull request.
    - **verify**: a command that checks real output, such as approved-output or end-to-end tests, runs in CI or `hooks/pre-push`.
    - **ast-grep**: `sgconfig.yml`, one ast-grep YAML rule per ban in `rules/` with a quoted `message`, and a test for each in `rule-tests/`. Run ast-grep with `-c .agents/guardrails/sgconfig.yml`. Install `@ast-grep/cli` as a dev dependency, or `brew install ast-grep`.
    - **no-comments**: the [delete-comment](../delete-comment/SKILL.md) skill sorts the comments, deletes them and sets the ratchet.

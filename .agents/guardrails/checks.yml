@@ -13,7 +13,7 @@ checks:
   strict-types: on
   lint: on
   format: on
-  ast-grep: off # no bans yet; pave adds the first rule and turns this on
+  ast-grep: on
   yaml: on
   verify: on
   agents-md: on
